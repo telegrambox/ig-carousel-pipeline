@@ -93,7 +93,7 @@ function buildStoryFallback(story, count, channelName) {
 
     slides.push({
         text: highlightedHook.trim(),
-        subtext: "Full breakdown | SWIPE",
+        subtext: "",
         imageEntity: uniqueEntities[0] || mainSubject,
         keywordSuggestions: [uniqueEntities[0] || "News", uniqueEntities[1] || "Report"]
     });
@@ -117,7 +117,7 @@ function buildStoryFallback(story, count, channelName) {
 
         slides.push({
             text: highlighted,
-            subtext: "Inside details | SWIPE",
+            subtext: "",
             imageEntity: uniqueEntities[i] || mainSubject,
             keywordSuggestions: [uniqueEntities[i] || "Update", uniqueEntities[0] || "News"]
         });
@@ -131,7 +131,7 @@ function buildStoryFallback(story, count, channelName) {
 
     slides.push({
         text: highlightedFinal,
-        subtext: "The bottom line | READ CAPTION",
+        subtext: "",
         imageEntity: uniqueEntities[count - 1] || mainSubject,
         keywordSuggestions: [uniqueEntities[count - 1] || "Conclusion", "News"]
     });
@@ -256,7 +256,7 @@ async function generateCarouselCopy(story, channelName = '1affairs', slideCount 
 
             slides.push({
                 text: fullText.trim(),
-                subtext: (idx === slideBlocks.length - 1 ? "The bottom line | READ CAPTION" : "Inside details | SWIPE"),
+                subtext: "",
                 imageEntity: imageEntity.trim(),
                 imageUrl: imageUrl.trim(),
                 backupImageUrl: backupImageUrl.trim(),
@@ -302,13 +302,13 @@ async function generateCarouselCopy(story, channelName = '1affairs', slideCount 
         "slides": [
             {
                 "text": "The main hook or story detail here. Wrap the most striking stat/claim in <span class='highlight'>bold claim here</span>.",
-                "subtext": "A brief supporting thought. | SWIPE",
+                "subtext": "",
                 "imageEntity": "Specific 1-2 word Wikipedia entity for THIS slide",
                 "keywordSuggestions": ["Alternative 1", "Alternative 2"]
             }
         ]
     }
-    Generate EXACTLY ${count} slides. The last slide's subtext must end with '| READ CAPTION', all other slides must end with '| SWIPE'.
+    Generate EXACTLY ${count} slides. Leave "subtext" as an empty string "" by default (do NOT add "SWIPE", "READ CAPTION", or similar CTA text).
     
     News Story:
     Headline: ${story.headline}
@@ -389,7 +389,11 @@ async function generateCarouselCopy(story, channelName = '1affairs', slideCount 
     parsed.slides.forEach((s, idx) => {
         if (!s.text) s.text = `<span class='highlight'>Breaking update</span>`;
         if (!s.imageEntity) s.imageEntity = parsed.imageEntity || "News";
-        if (!s.subtext) s.subtext = idx === parsed.slides.length - 1 ? "Read caption | READ CAPTION" : "More details | SWIPE";
+        if (!s.subtext) {
+            s.subtext = "";
+        } else {
+            s.subtext = s.subtext.replace(/\s*\|\s*(?:SWIPE|READ CAPTION)\s*$/i, '').trim();
+        }
         if (!s.keywordSuggestions || !Array.isArray(s.keywordSuggestions)) {
             s.keywordSuggestions = [s.imageEntity, "News"];
         }

@@ -862,7 +862,7 @@
                     text: isDaily 
                         ? (i === 0 ? "Breaking: <span class=\"daily-yellow\">Enter main headline here</span>." : "Enter supporting details <span class=\"daily-yellow\">and evidence here</span>.")
                         : (i === 0 ? "Breaking: <span class='highlight'>Enter main headline here</span>." : "Enter supporting details <span class='highlight'>and evidence here</span>."),
-                    subtext: isDaily ? "" : (i === slideCount - 1 ? "The bottom line | READ CAPTION" : "Inside details | SWIPE"),
+                    subtext: "",
                     imageEntity: "News",
                     imageUrl: "",
                     backupImageUrl: "",
@@ -911,7 +911,7 @@
                 let cleanBlock = block.replace(/^[\s:\-.]+/, '').trim();
                 const lines = cleanBlock.split('\n').map(l => l.trim()).filter(l => l.length > 0);
                 let textLines = [];
-                let subtext = isDaily ? "" : (idx === slideBlocks.length - 1 ? "The bottom line | READ CAPTION" : "Inside details | SWIPE");
+                let subtext = "";
                 let imageEntity = "";
                 let imageUrl = "";
                 let backupImageUrl = "";
