@@ -138,7 +138,6 @@ function buildStoryFallback(story, count, channelName) {
 
     return {
         personName: capitalWords.length > 1 ? `${capitalWords[0]} ${capitalWords[1]}` : null,
-        circleImageKeyword: uniqueEntities[1] || uniqueEntities[0] || mainSubject,
         imageEntity: uniqueEntities[0] || mainSubject,
         slides: slides
     };
@@ -267,7 +266,6 @@ async function generateCarouselCopy(story, channelName = '1affairs', slideCount 
 
         return {
             personName: null,
-            circleImageKeyword: slides[0]?.imageEntity || "News",
             imageEntity: slides[0]?.imageEntity || "News",
             slides: slides
         };
@@ -300,7 +298,6 @@ async function generateCarouselCopy(story, channelName = '1affairs', slideCount 
     The output MUST be valid JSON matching exactly this shape:
     {
         "personName": "Full name of main person/leader if applicable, else null",
-        "circleImageKeyword": "1-2 word keyword for circular badge visual",
         "imageEntity": "1-2 word Wikipedia entity for slide 1",
         "slides": [
             {

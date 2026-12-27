@@ -253,13 +253,9 @@
 
                     <!-- Metadata & Caption in Blueprint -->
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-gray-800">
-                        <div>
+                        <div class="md:col-span-2">
                             <label class="block text-xs font-semibold text-gray-400 mb-1">Slide 1 Hero Person Name (Optional Cutout)</label>
                             <input type="text" id="bpPersonName" placeholder="e.g. Narendra Modi (or null)" class="w-full bg-gray-800 border border-gray-700 rounded-md py-1.5 px-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-gray-400 mb-1">Slide 1 Circular Badge Keyword</label>
-                            <input type="text" id="bpCircleKeyword" placeholder="e.g. Campus, Stock market" class="w-full bg-gray-800 border border-gray-700 rounded-md py-1.5 px-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
                         </div>
                         <div class="md:col-span-2">
                             <label class="block text-xs font-semibold text-gray-400 mb-1">Instagram Post Caption</label>
@@ -470,24 +466,8 @@
                     <span class="text-xs font-bold text-indigo-400 uppercase tracking-wider">Slide 1 Hero Visual Addons</span>
                 </div>
 
-                <!-- Circular Badge Inset -->
-                <div class="space-y-1.5">
-                    <div class="flex items-center justify-between">
-                        <label class="text-xs font-semibold text-gray-200">Circular Badge Inset Visual</label>
-                        <label class="text-[11px] text-gray-400 flex items-center gap-1 cursor-pointer">
-                            <input type="checkbox" id="editModalShowCircle" checked class="rounded text-blue-500">
-                            <span>Show Badge</span>
-                        </label>
-                    </div>
-                    <input type="text" id="editModalCircleKeyword" placeholder="Keyword or URL (e.g. Samrat Choudhary or https://...)" class="w-full bg-gray-900 border border-gray-700 rounded py-1.5 px-2.5 text-xs text-gray-100">
-                    <div class="flex items-center gap-2">
-                        <span class="text-[10px] text-gray-500">Or upload:</span>
-                        <input type="file" id="editModalCircleFile" accept="image/*" class="text-[11px] text-gray-400 file:mr-2 file:py-0.5 file:px-2 file:rounded file:border-0 file:text-[10px] file:bg-gray-700 file:text-gray-300">
-                    </div>
-                </div>
-
                 <!-- Person Portrait Cutout -->
-                <div class="space-y-1.5 border-t border-gray-700/60 pt-2">
+                <div class="space-y-1.5 pt-1">
                     <div class="flex items-center justify-between">
                         <label class="text-xs font-semibold text-gray-200">Person Portrait Cutout</label>
                         <label class="text-[11px] text-gray-400 flex items-center gap-1 cursor-pointer">
@@ -730,7 +710,6 @@
             list.innerHTML = '';
 
             document.getElementById('bpPersonName').value = copyData.personName || '';
-            document.getElementById('bpCircleKeyword').value = copyData.circleImageKeyword || copyData.imageEntity || '';
             document.getElementById('bpCaption').value = copyData.caption || '';
 
             copyData.slides.forEach((slide, idx) => {
@@ -808,17 +787,11 @@
                         <div class="p-2.5 bg-indigo-950/40 border border-indigo-500/30 rounded-lg space-y-2 mt-2">
                             <div class="flex items-center justify-between">
                                 <span class="text-[11px] font-bold text-indigo-300 uppercase tracking-wider">Slide 1 Hero Visual Addons</span>
-                                <span class="text-[10px] text-gray-400">(Person Cutout & Circular Badge)</span>
+                                <span class="text-[10px] text-gray-400">(Optional Person Cutout)</span>
                             </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                <div>
-                                    <label class="block text-[10px] text-gray-400 mb-0.5">Person Name OR Cutout URL</label>
-                                    <input type="text" id="bpSlide1PersonName" value="${copyData.personName || ''}" class="w-full bg-gray-900 border border-gray-700 rounded px-2 py-1 text-xs text-gray-200" placeholder="e.g. Samrat Choudhary OR https://..." oninput="if(document.getElementById('bpPersonName')) document.getElementById('bpPersonName').value = this.value">
-                                </div>
-                                <div>
-                                    <label class="block text-[10px] text-gray-400 mb-0.5">Circular Badge Keyword OR URL</label>
-                                    <input type="text" id="bpSlide1CircleKeyword" value="${copyData.circleImageKeyword || ''}" class="w-full bg-gray-900 border border-gray-700 rounded px-2 py-1 text-xs text-gray-200" placeholder="e.g. Samrat Choudhary OR https://..." oninput="if(document.getElementById('bpCircleKeyword')) document.getElementById('bpCircleKeyword').value = this.value">
-                                </div>
+                            <div>
+                                <label class="block text-[10px] text-gray-400 mb-0.5">Person Name OR Cutout URL</label>
+                                <input type="text" id="bpSlide1PersonName" value="${copyData.personName || ''}" class="w-full bg-gray-900 border border-gray-700 rounded px-2 py-1 text-xs text-gray-200" placeholder="e.g. Samrat Choudhary OR https://..." oninput="if(document.getElementById('bpPersonName')) document.getElementById('bpPersonName').value = this.value">
                             </div>
                         </div>
                         `
@@ -1075,9 +1048,9 @@
                 currentCopyData.template = currentTemplate || currentCopyData.template || 'default';
 
                 const pName = document.getElementById('bpSlide1PersonName')?.value ?? document.getElementById('bpPersonName')?.value;
-                const cKey = document.getElementById('bpSlide1CircleKeyword')?.value ?? document.getElementById('bpCircleKeyword')?.value;
+                const cKey = document.getElementById('bpSlide1CircleKeyword')?.value;
                 currentCopyData.personName = pName !== undefined ? pName : currentCopyData.personName;
-                currentCopyData.circleImageKeyword = cKey !== undefined ? cKey : currentCopyData.circleImageKeyword;
+                if (cKey !== undefined) currentCopyData.circleImageKeyword = cKey;
                 currentCopyData.caption = document.getElementById('bpCaption')?.value || currentCopyData.caption;
 
                 // Check Slide 1 Cover toggle if present
@@ -1728,10 +1701,6 @@
             const addonsSec = document.getElementById('editModalSlide1Addons');
             if (idx === 0) {
                 addonsSec.classList.remove('hidden');
-                document.getElementById('editModalShowCircle').checked = slide.removeCircle !== true;
-                document.getElementById('editModalCircleKeyword').value = slide.circleImageUrl || slide.circleImageKeyword || currentCopyData?.circleImageKeyword || '';
-                document.getElementById('editModalCircleFile').value = '';
-
                 document.getElementById('editModalShowCutout').checked = slide.removeCutout !== true;
                 document.getElementById('editModalPersonName').value = slide.cutoutImageUrl || slide.personName || currentCopyData?.personName || '';
                 document.getElementById('editModalCutoutFile').value = '';
@@ -1812,29 +1781,6 @@
 
                 // 2. Handle Slide 1 Hero Addons
                 if (idx === 0) {
-                    // Circular badge
-                    const showCircle = document.getElementById('editModalShowCircle').checked;
-                    slide.removeCircle = !showCircle;
-                    const circleFileInput = document.getElementById('editModalCircleFile');
-                    if (circleFileInput.files && circleFileInput.files[0]) {
-                        saveBtn.textContent = 'Uploading badge...';
-                        const circleUpload = await uploadFile(circleFileInput.files[0], 'circle');
-                        if (circleUpload.success) {
-                            slide.circleImageUrl = circleUpload.localPath;
-                            slide.circleImageKeyword = "";
-                            slide.removeCircle = false;
-                        }
-                    } else {
-                        const circleVal = document.getElementById('editModalCircleKeyword').value.trim();
-                        if (circleVal.startsWith('http://') || circleVal.startsWith('https://')) {
-                            slide.circleImageUrl = circleVal;
-                            slide.circleImageKeyword = "";
-                        } else if (circleVal) {
-                            slide.circleImageKeyword = circleVal;
-                            slide.circleImageUrl = "";
-                        }
-                    }
-
                     // Person Cutout
                     const showCutout = document.getElementById('editModalShowCutout').checked;
                     slide.removeCutout = !showCutout;

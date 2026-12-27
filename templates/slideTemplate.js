@@ -55,7 +55,7 @@ function buildSlideHTML(data) {
     channelName = "1affairs",
   } = data;
 
-  const isFullBleed = fullBleed || (!cutoutImagePath && !circleImagePath);
+  const isFullBleed = Boolean(fullBleed);
 
   return `
   <!DOCTYPE html>
@@ -219,36 +219,6 @@ function buildSlideHTML(data) {
       pointer-events: none;
     }
 
-    /* Circular Inset Badge with Crisp White Border */
-    .circle-badge-container {
-      position: absolute;
-      left: 55px;
-      top: 14%;
-      z-index: 15;
-      display: ${circleImagePath ? 'block' : 'none'};
-    }
-    .circle-badge {
-      width: 340px;
-      height: 340px;
-      border-radius: 50%;
-      border: 8px solid #ffffff;
-      background: url('${circleImagePath}') center/cover no-repeat;
-      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.42);
-      position: relative;
-    }
-    
-    /* Curved Directional Arrow */
-    .curved-arrow {
-      position: absolute;
-      top: -60px;
-      right: -80px;
-      width: 125px;
-      height: 125px;
-      z-index: 20;
-      transform: rotate(6deg);
-      filter: drop-shadow(0 4px 12px rgba(43, 62, 242, 0.5));
-    }
-
     /* Foreground Cutout Person - BLEED TO EDGES (NO CUTOFF EDGES) */
     .cutout-container {
       position: absolute;
@@ -344,22 +314,10 @@ function buildSlideHTML(data) {
     </div>
     
     ${!isFullBleed ? `
-    <!-- Split Visual Scene: Atmospheric Background + Circular Inset + Cutout Subject -->
+    <!-- Visual Scene: Atmospheric Background + Optional Cutout Subject -->
     <div class="scene-container">
       <div class="bg-layer"></div>
       <div class="scene-fade-top"></div>
-      
-      <!-- Circular Inset with White Border & Curved Arrow -->
-      ${circleImagePath ? `
-      <div class="circle-badge-container">
-        <div class="circle-badge">
-          <!-- Curved Arrow SVG pointing towards the person -->
-          <svg class="curved-arrow" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M15 80 C 25 30, 65 20, 85 45" stroke="#2b3ef2" stroke-width="8" stroke-linecap="round"/>
-            <polygon points="75,25 95,50 65,55" fill="#2b3ef2"/>
-          </svg>
-        </div>
-      </div>` : ''}
 
       <!-- Foreground Cutout Person (Bleeding to edges so no cutoff) -->
       ${cutoutImagePath ? `

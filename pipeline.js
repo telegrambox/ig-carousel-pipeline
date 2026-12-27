@@ -259,21 +259,9 @@ async function renderFromCopyData(copyData, options = {}) {
     }
 
     // ==========================================
-    // DEFAULT TEMPLATE PIPELINE (100% PRESERVED)
+    // DEFAULT TEMPLATE PIPELINE
     // ==========================================
-    // A. Fetch secondary circular badge image (for Slide 1)
-    let circleUrl = "";
-    if (!copyData.removeCircle) {
-        const circleTarget = copyData.circleImageUrl || copyData.circleImageKeyword || copyData.imageEntity || "stock chart";
-        if (circleTarget && circleTarget.toLowerCase() !== "none" && circleTarget.toLowerCase() !== "null") {
-            const circleFile = path.join(outputDir, "circle.jpg");
-            onProgress(`Fetching secondary image for keyword: ${circleTarget}...`);
-            const circleDownloaded = await fetchTopicImage(circleTarget, circleFile, 99);
-            circleUrl = circleDownloaded ? `file:///${circleFile.replace(/\\/g, '/')}` : "";
-        }
-    }
-
-    // C. Fetch person portrait & remove background (for Slide 1 Hero)
+    // A. Fetch person portrait & remove background (for Slide 1 Hero if requested)
     let cutoutUrl = "";
     const personTarget = copyData.cutoutImageUrl || copyData.personName;
     if (!copyData.removeCutout && personTarget && personTarget.toLowerCase() !== "none" && personTarget.toLowerCase() !== "null") {
@@ -316,9 +304,9 @@ async function renderFromCopyData(copyData, options = {}) {
         slide.bgImagePath = downloaded ? `file:///${slideImgPath.replace(/\\/g, '/')}` : (slide.imageUrl || "");
 
         slide.channelName = activeChannel;
-        // Slide 1 has the hero person cutout & circular badge
+        slide.fullBleed = false;
         slide.cutoutImagePath = (idx === 0 && !copyData.removeCutout) ? cutoutUrl : "";
-        slide.circleImagePath = (idx === 0 && !copyData.removeCircle) ? circleUrl : "";
+        slide.circleImagePath = "";
     }
 
     onProgress("Rendering slides with Puppeteer...");
@@ -367,27 +355,10 @@ async function regenerateSingleSlide(slideIndex, slideData, options = {}) {
     const downloaded = await fetchTopicImage(targetImageOrKeyword, slideImgPath, seed, fallbackKeyword, backupUrl);
     slideData.bgImagePath = downloaded ? `file:///${slideImgPath.replace(/\\/g, '/')}` : (slideData.imageUrl || "");
 
-    // Slide 1 Hero Addon handling (Circular badge & Person Cutout for Default template ONLY, or Daily News Cover)
+    // Slide 1 Hero Addon handling (Person Cutout for Default template ONLY, or Daily News Cover)
     if (idx === 0 && slideData.template !== 'daily_news') {
-        // Circular Badge
-        if (slideData.removeCircle) {
-            slideData.circleImagePath = "";
-        } else if (slideData.circleImageUrl || slideData.circleImageKeyword) {
-            const circleTarget = slideData.circleImageUrl || slideData.circleImageKeyword;
-            const circleFile = path.join(outputDir, "circle.jpg");
-            onProgress(`Updating circular badge image ('${circleTarget}')...`);
-            const circleDownloaded = await fetchTopicImage(circleTarget, circleFile, 99);
-            if (circleDownloaded) {
-                slideData.circleImagePath = `file:///${circleFile.replace(/\\/g, '/')}`;
-            }
-        } else if (slideData.circleImagePath) {
-            // Keep existing circle image path
-        } else {
-            const circlePath = path.join(outputDir, "circle.jpg");
-            if (fs.existsSync(circlePath)) {
-                slideData.circleImagePath = `file:///${circlePath.replace(/\\/g, '/')}`;
-            }
-        }
+        slideData.circleImagePath = "";
+        slideData.fullBleed = false;
 
         // Person Cutout
         if (slideData.removeCutout) {
@@ -434,6 +405,9 @@ async function regenerateSingleSlide(slideIndex, slideData, options = {}) {
     } else {
         slideData.cutoutImagePath = "";
         slideData.circleImagePath = "";
+        if (slideData.template !== 'daily_news') {
+            slideData.fullBleed = false;
+        }
     }
 
     const outPath = path.join(outputDir, `slide-${idx + 1}.png`);
